@@ -85,6 +85,9 @@ Después abre `http://localhost:8000` en el navegador.
 | `↓`       | Soft drop (bajar más rápido)      |
 | `Espacio` | Hard drop (caída instantánea)     |
 | `P`       | Pausar / reanudar                 |
+| `T`       | Cambiar tema oscuro / claro       |
+
+El tema por defecto es **oscuro**. También se puede cambiar con el botón "Tema" del panel lateral; la elección se guarda en `localStorage`. Los colores viven en variables CSS (`:root` y `[data-theme="light"]` en `style.css`).
 
 ---
 

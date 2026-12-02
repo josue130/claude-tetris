@@ -40,6 +40,11 @@ const overlayTitle = document.getElementById('overlay-title');
 const overlayScore = document.getElementById('overlay-score');
 const restartBtn = document.getElementById('restart-btn');
 
+const themeBtn = document.getElementById('theme-toggle');
+const THEME_KEY = 'tetris-theme';
+const themeColors = { grid: '#22222e', highlight: 'rgba(255,255,255,0.12)' };
+let theme = 'dark';
+
 let board, current, next, score, lines, level, paused, gameOver, lastTime, dropAccum, dropInterval, animId;
 
 function createBoard() {
@@ -163,13 +168,13 @@ function drawBlock(context, x, y, colorIndex, size, alpha) {
   context.fillStyle = color;
   context.fillRect(x * size + 1, y * size + 1, size - 2, size - 2);
   // highlight
-  context.fillStyle = 'rgba(255,255,255,0.12)';
+  context.fillStyle = themeColors.highlight;
   context.fillRect(x * size + 1, y * size + 1, size - 2, 4);
   context.globalAlpha = 1;
 }
 
 function drawGrid() {
-  ctx.strokeStyle = '#22222e';
+  ctx.strokeStyle = themeColors.grid;
   ctx.lineWidth = 0.5;
   for (let c = 1; c < COLS; c++) {
     ctx.beginPath();
@@ -216,6 +221,32 @@ function drawNext() {
   for (let r = 0; r < shape.length; r++)
     for (let c = 0; c < shape[r].length; c++)
       drawBlock(nextCtx, offX + c, offY + r, shape[r][c], NB);
+}
+
+function setTheme(newTheme) {
+  theme = newTheme === 'light' ? 'light' : 'dark';
+  document.documentElement.dataset.theme = theme;
+  const styles = getComputedStyle(document.documentElement);
+  themeColors.grid = styles.getPropertyValue('--grid').trim();
+  themeColors.highlight = styles.getPropertyValue('--block-highlight').trim();
+  themeBtn.textContent = theme === 'light' ? 'Tema: Claro' : 'Tema: Oscuro';
+  themeBtn.setAttribute('aria-pressed', String(theme === 'light'));
+  try { localStorage.setItem(THEME_KEY, theme); } catch (_) { /* localStorage no disponible */ }
+  // Redibujar: en pausa o game over no corre loop
+  if (current && next) {
+    draw();
+    drawNext();
+  }
+}
+
+function toggleTheme() {
+  setTheme(theme === 'dark' ? 'light' : 'dark');
+}
+
+function loadTheme() {
+  let saved = null;
+  try { saved = localStorage.getItem(THEME_KEY); } catch (_) { /* ignorar */ }
+  setTheme(saved === 'light' ? 'light' : 'dark');
 }
 
 function endGame() {
@@ -276,6 +307,7 @@ function init() {
 
 document.addEventListener('keydown', e => {
   if (e.code === 'KeyP') { togglePause(); return; }
+  if (e.code === 'KeyT') { toggleTheme(); return; }
   if (paused || gameOver) return;
   switch (e.code) {
     case 'ArrowLeft':
@@ -301,4 +333,10 @@ document.addEventListener('keydown', e => {
 
 restartBtn.addEventListener('click', init);
 
+themeBtn.addEventListener('click', () => {
+  toggleTheme();
+  themeBtn.blur(); // evita que Space reactive el botón durante la partida
+});
+
 init();
+loadTheme();
